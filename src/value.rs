@@ -83,7 +83,7 @@ pub unsafe trait ToValue {
 /// should be used
 pub unsafe trait FromValue {
     /// Convert from OCaml value
-    fn from_value(v: Value) -> Self;
+    unsafe fn from_value(v: Value) -> Self;
 }
 
 unsafe impl ToValue for Value {
@@ -93,7 +93,7 @@ unsafe impl ToValue for Value {
 }
 
 unsafe impl FromValue for Value {
-    fn from_value(v: Value) -> Value {
+    unsafe fn from_value(v: Value) -> Value {
         v
     }
 }
@@ -106,7 +106,7 @@ unsafe impl ToValue for Raw {
 
 unsafe impl FromValue for Raw {
     #[inline]
-    fn from_value(v: Value) -> Raw {
+    unsafe fn from_value(v: Value) -> Raw {
         v.raw()
     }
 }
@@ -121,12 +121,12 @@ impl Value {
     }
 
     /// Helper function to convert from `Value` to `T`
-    pub fn to<T: FromValue>(&self) -> T {
+    pub unsafe fn to<T: FromValue>(&self) -> T {
         T::from_value(Value::Raw(self.raw().0))
     }
 
     /// Helper function to convert from `Value` to `T`
-    pub fn into<T: FromValue>(self) -> T {
+    pub unsafe fn into<T: FromValue>(self) -> T {
         T::from_value(self)
     }
 
@@ -524,7 +524,7 @@ impl Value {
             ))
         };
 
-        v.check_result().map(Value::into)
+        v.check_result().map(|x| unsafe { Value::into(x) })
     }
 
     /// Call a closure with three arguments, returning an exception result
@@ -552,7 +552,7 @@ impl Value {
             ))
         };
 
-        v.check_result().map(Value::into)
+        v.check_result().map(|x| unsafe { Value::into(x) })
     }
 
     /// Call a closure with `n` arguments, returning an exception result

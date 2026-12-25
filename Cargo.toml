@@ -1,6 +1,6 @@
 [package]
 name = "ocaml"
-version = "1.3.0"
+version = "1.4.0"
 authors = ["Zach Shipko <zachshipko@gmail.com>"]
 readme = "README.md"
 keywords = ["ocaml", "rust", "ffi"]
@@ -17,7 +17,7 @@ features = [ "derive", "without-ocamlopt", "ocaml5" ]
 [dependencies]
 ocaml-sys = {path = "./sys", version = ">=0.26"}
 ocaml-boxroot-sys = {version = "0.4.0", default-features = false}
-ocaml-derive = {path = "./derive", optional = true, version = "^1.0.0"}
+ocaml-derive = {path = "./derive", optional = true, version = "^1.1.0"}
 cstr_core = {version = "0.2", optional = true}
 ndarray = {version = "^0.16.1", optional = true}
 

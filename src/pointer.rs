@@ -20,7 +20,7 @@ unsafe impl<T> ToValue for Pointer<T> {
 }
 
 unsafe impl<T> FromValue for Pointer<T> {
-    fn from_value(value: Value) -> Self {
+    unsafe fn from_value(value: Value) -> Self {
         Pointer(value, PhantomData)
     }
 }

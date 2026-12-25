@@ -31,7 +31,7 @@ fn test_basic_list() {
         assert!(list.len() == 3);
     }
 
-    let ll: std::collections::LinkedList<i64> = FromValue::from_value(list.to_value(gc));
+    let ll: std::collections::LinkedList<i64> = unsafe { FromValue::from_value(list.to_value(gc)) };
 
     for (i, x) in ll.into_iter().enumerate() {
         assert!((i + 1) as i64 == x);
@@ -39,24 +39,26 @@ fn test_basic_list() {
 }
 
 fn test_int() {
-    ocaml::runtime::init_persistent();
-    let gc = unsafe { ocaml::Runtime::recover_handle() };
-    let a = (-123isize).to_value(gc);
-    let b = (-1isize).to_value(gc);
-    let c = 123isize.to_value(gc);
-    let d = 1isize.to_value(gc);
-    let e = 0isize.to_value(gc);
+    unsafe {
+        ocaml::runtime::init_persistent();
+        let gc = ocaml::Runtime::recover_handle();
+        let a = (-123isize).to_value(gc);
+        let b = (-1isize).to_value(gc);
+        let c = 123isize.to_value(gc);
+        let d = 1isize.to_value(gc);
+        let e = 0isize.to_value(gc);
 
-    let a_: isize = FromValue::from_value(a);
-    let b_: isize = FromValue::from_value(b);
-    let c_: isize = FromValue::from_value(c);
-    let d_: isize = FromValue::from_value(d);
-    let e_: isize = FromValue::from_value(e);
-    assert_eq!(a_, -123);
-    assert_eq!(b_, -1);
-    assert_eq!(c_, 123);
-    assert_eq!(d_, 1);
-    assert_eq!(e_, 0);
+        let a_: isize = FromValue::from_value(a);
+        let b_: isize = FromValue::from_value(b);
+        let c_: isize = FromValue::from_value(c);
+        let d_: isize = FromValue::from_value(d);
+        let e_: isize = FromValue::from_value(e);
+        assert_eq!(a_, -123);
+        assert_eq!(b_, -1);
+        assert_eq!(c_, 123);
+        assert_eq!(d_, 1);
+        assert_eq!(e_, 0);
+    }
 }
 
 #[ocaml::func]
