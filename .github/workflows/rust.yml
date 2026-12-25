@@ -11,12 +11,15 @@ jobs:
   run:
     name: Build
     runs-on: ${{ matrix.os }}
+    runs-on: ${{ startsWith(matrix.os, "ubuntu") && ((matrix.ocaml-compiler == '5.0.0' || startsWith(matrix.ocaml-compiler, '4.')) && 'ubuntu-22.04' || 'ubuntu-latest' }}) || ${{ matrix.os }}
+
     strategy:
       fail-fast: false
       matrix:
         os: [macos-latest, ubuntu-latest]
         ocaml-compiler:
           [
+            "5.5.0",
             "5.4.0",
             "5.3.0",
             "5.2.0",
@@ -26,7 +29,7 @@ jobs:
             "4.13.1",
             "4.12.1",
             #"4.11.2",
-            "4.10.2",
+            # "4.10.2",
           ]
 
     steps:

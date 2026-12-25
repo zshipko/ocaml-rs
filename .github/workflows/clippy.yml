@@ -23,7 +23,7 @@ jobs:
       - name: Use OCaml
         uses: ocaml/setup-ocaml@v3
         with:
-          ocaml-compiler: 4.14.1
+          ocaml-compiler: 5.5.0
 
       - run: cargo fmt --all -- --check
 
@@ -38,7 +38,7 @@ jobs:
       - name: Use OCaml
         uses: ocaml/setup-ocaml@v3
         with:
-          ocaml-compiler: 4.14.1
+          ocaml-compiler: 5.5.0
 
       - name: Run clippy
         run: opam exec -- cargo clippy --all -- -D warnings
