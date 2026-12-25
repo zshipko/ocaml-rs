@@ -25,7 +25,7 @@ unsafe impl<T: FromValue> ToValue for Seq<T> {
 }
 
 unsafe impl<T: FromValue> FromValue for Seq<T> {
-    fn from_value(value: Value) -> Self {
+    unsafe fn from_value(value: Value) -> Self {
         Seq(value, PhantomData)
     }
 }
@@ -59,7 +59,7 @@ unsafe impl<T: ToValue + FromValue> ToValue for Array<T> {
 }
 
 unsafe impl<T: ToValue + FromValue> FromValue for Array<T> {
-    fn from_value(value: Value) -> Self {
+    unsafe fn from_value(value: Value) -> Self {
         Array(value, PhantomData)
     }
 }
@@ -197,7 +197,7 @@ impl<T: ToValue + FromValue> Array<T> {
     /// Array as `Vec`
     #[cfg(not(feature = "no-std"))]
     pub fn into_vec(self) -> Vec<T> {
-        FromValue::from_value(self.0)
+        unsafe { FromValue::from_value(self.0) }
     }
 
     /// Array as `Vec`
@@ -228,7 +228,7 @@ unsafe impl<T: ToValue + FromValue> ToValue for List<T> {
 }
 
 unsafe impl<T: ToValue + FromValue> FromValue for List<T> {
-    fn from_value(value: Value) -> Self {
+    unsafe fn from_value(value: Value) -> Self {
         List(value, PhantomData)
     }
 }
@@ -292,13 +292,15 @@ impl<T: ToValue + FromValue> List<T> {
     #[cfg(not(feature = "no-std"))]
     /// List as `Vec`
     pub fn into_vec(self) -> Vec<T> {
-        self.into_iter().map(T::from_value).collect()
+        self.into_iter()
+            .map(|x| unsafe { T::from_value(x) })
+            .collect()
     }
 
     #[cfg(not(feature = "no-std"))]
     /// List as `LinkedList`
     pub fn into_linked_list(self) -> std::collections::LinkedList<T> {
-        FromValue::from_value(self.0)
+        unsafe { FromValue::from_value(self.0) }
     }
 
     /// List iterator
@@ -382,7 +384,7 @@ pub mod bigarray {
     pub struct Array1<T>(Value, PhantomData<T>);
 
     unsafe impl<T> crate::FromValue for Array1<T> {
-        fn from_value(value: Value) -> Array1<T> {
+        unsafe fn from_value(value: Value) -> Array1<T> {
             Array1(value, PhantomData)
         }
     }
@@ -527,7 +529,7 @@ pub(crate) mod bigarray_ext {
     }
 
     unsafe impl<T> FromValue for Array2<T> {
-        fn from_value(value: Value) -> Array2<T> {
+        unsafe fn from_value(value: Value) -> Array2<T> {
             Array2(value, PhantomData)
         }
     }
@@ -611,7 +613,7 @@ pub(crate) mod bigarray_ext {
     }
 
     unsafe impl<T> FromValue for Array3<T> {
-        fn from_value(value: Value) -> Array3<T> {
+        unsafe fn from_value(value: Value) -> Array3<T> {
             Array3(value, PhantomData)
         }
     }

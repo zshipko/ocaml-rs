@@ -52,7 +52,7 @@ unsafe impl ocaml::ToValue for MyType {
 }
 
 unsafe impl ocaml::FromValue for MyType {
-  fn from_value(value: ocaml::Value) -> MyType {
+  unsafe fn from_value(value: ocaml::Value) -> MyType {
     unsafe { MyType(value.int32_val()) }
   }
 }

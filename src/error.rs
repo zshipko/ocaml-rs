@@ -238,7 +238,7 @@ unsafe impl<T: ToValue> ToValue for Result<T, Error> {
 }
 
 unsafe impl<T: FromValue> FromValue for Result<T, crate::Error> {
-    fn from_value(value: Value) -> Result<T, crate::Error> {
+    unsafe fn from_value(value: Value) -> Result<T, crate::Error> {
         unsafe {
             if value.is_exception_result() {
                 return Err(CamlError::Exception(value).into());
@@ -250,7 +250,7 @@ unsafe impl<T: FromValue> FromValue for Result<T, crate::Error> {
 }
 
 unsafe impl<A: FromValue, B: FromValue> FromValue for Result<A, B> {
-    fn from_value(value: Value) -> Result<A, B> {
+    unsafe fn from_value(value: Value) -> Result<A, B> {
         unsafe { value.result() }
     }
 }
