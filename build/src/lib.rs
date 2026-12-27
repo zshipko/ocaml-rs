@@ -6,8 +6,8 @@ mod dune;
 
 #[cfg(feature = "dune")]
 pub use dune::Dune;
-use syn::MetaList;
 use syn::__private::ToTokens;
+use syn::MetaList;
 
 struct Source {
     path: PathBuf,
