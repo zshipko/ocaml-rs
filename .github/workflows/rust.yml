@@ -78,7 +78,8 @@ jobs:
         run: opam exec -- cargo run --example rust --features=link
 
       - name: Check mdbook
-        run: mdbook test doc -L ./target/debug/deps
+        # Cargo puts every crate in its own directory
+        run: mdbook test doc -L "$(ls -d target/debug/build/*/*/out | paste -sd , -)"
 
       - name: Test `no_std`
         run: opam exec -- cargo build --features=no-std
