@@ -28,7 +28,6 @@ jobs:
           - { os: ubuntu-24.04, ocaml-compiler: "4.13.1" }
           - { os: ubuntu-24.04, ocaml-compiler: "4.12.1" }
           #- { os: ubuntu-24.04, ocaml-compiler: "4.11.2" }
-          - { os: ubuntu-24.04, ocaml-compiler: "4.10.2" }
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout code
