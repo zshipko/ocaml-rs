@@ -3,8 +3,6 @@ pub struct Runtime {
     _panic_guard: PanicGuard,
 }
 
-static RUNTIME_INIT: core::sync::atomic::AtomicBool = core::sync::atomic::AtomicBool::new(false);
-
 impl Runtime {
     /// Initialize the OCaml runtime.
     pub fn init() -> Self {
@@ -18,16 +16,11 @@ impl Runtime {
     ///
     /// After the first invocation, this method does nothing.
     pub fn init_persistent() {
-        #[cfg(not(feature = "no-std"))]
-        {
-            let no_caml_startup = std::env::var("NO_CAML_STARTUP");
-            if no_caml_startup.is_ok() {
-                return;
-            }
-        }
-
         #[cfg(not(feature = "no-caml-startup"))]
         {
+            static RUNTIME_INIT: core::sync::atomic::AtomicBool =
+                core::sync::atomic::AtomicBool::new(false);
+
             if RUNTIME_INIT
                 .compare_exchange(
                     false,
@@ -37,6 +30,12 @@ impl Runtime {
                 )
                 .is_err()
             {
+                return;
+            }
+
+            // This runs on every call from OCaml, so only look at the environment once.
+            #[cfg(not(feature = "no-std"))]
+            if std::env::var("NO_CAML_STARTUP").is_ok() {
                 return;
             }
 
