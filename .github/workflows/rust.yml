@@ -28,6 +28,19 @@ jobs:
             #"4.11.2",
             "4.10.2",
           ]
+        # OCaml before 5.1 does not compile with the GCC 15 of Ubuntu 26.04
+        exclude:
+          - { os: ubuntu-latest, ocaml-compiler: "5.0.0" }
+          - { os: ubuntu-latest, ocaml-compiler: "4.14.1" }
+          - { os: ubuntu-latest, ocaml-compiler: "4.13.1" }
+          - { os: ubuntu-latest, ocaml-compiler: "4.12.1" }
+          - { os: ubuntu-latest, ocaml-compiler: "4.10.2" }
+        include:
+          - { os: ubuntu-24.04, ocaml-compiler: "5.0.0" }
+          - { os: ubuntu-24.04, ocaml-compiler: "4.14.1" }
+          - { os: ubuntu-24.04, ocaml-compiler: "4.13.1" }
+          - { os: ubuntu-24.04, ocaml-compiler: "4.12.1" }
+          - { os: ubuntu-24.04, ocaml-compiler: "4.10.2" }
 
     steps:
       - name: Checkout code
@@ -47,7 +60,7 @@ jobs:
 
       - if: matrix.os == 'macos-latest'
         run: brew install zstd
-      - if: matrix.os == 'ubuntu-latest'
+      - if: runner.os == 'Linux'
         run: sudo apt install libzstd-dev
 
       - name: Install mdbook

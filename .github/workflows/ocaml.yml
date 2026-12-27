@@ -13,20 +13,23 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest]
         ocaml-compiler:
           [
             "5.4.0",
             "5.3.0",
             "5.2.0",
             "5.1.1",
-            "5.0.0",
-            "4.14.1",
-            "4.13.1",
-            "4.12.1",
-            #"4.11.2",
-            "4.10.2",
           ]
-    runs-on: ubuntu-latest
+        # OCaml before 5.1 does not compile with the GCC 15 of Ubuntu 26.04
+        include:
+          - { os: ubuntu-24.04, ocaml-compiler: "5.0.0" }
+          - { os: ubuntu-24.04, ocaml-compiler: "4.14.1" }
+          - { os: ubuntu-24.04, ocaml-compiler: "4.13.1" }
+          - { os: ubuntu-24.04, ocaml-compiler: "4.12.1" }
+          #- { os: ubuntu-24.04, ocaml-compiler: "4.11.2" }
+          - { os: ubuntu-24.04, ocaml-compiler: "4.10.2" }
+    runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
@@ -42,7 +45,7 @@ jobs:
           ocaml-compiler: ${{ matrix.ocaml-compiler }}
       - if: matrix.os == 'macos-latest'
         run: brew install zstd
-      - if: matrix.os == 'ubuntu-latest'
+      - if: runner.os == 'Linux'
         run: sudo apt install libzstd-dev
       - run: opam install dune ppx_inline_test
       - name: Run OCaml tests
