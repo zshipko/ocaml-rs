@@ -83,6 +83,9 @@ pub unsafe trait ToValue {
 /// should be used
 pub unsafe trait FromValue {
     /// Convert from OCaml value
+    /// # Safety
+    /// The caller is responsible for checking that the value has the correct OCaml type
+    /// and the runtime must be initialized
     unsafe fn from_value(v: Value) -> Self;
 }
 
