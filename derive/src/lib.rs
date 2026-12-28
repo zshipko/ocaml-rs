@@ -204,7 +204,7 @@ pub fn ocaml_func(attribute: TokenStream, item: TokenStream) -> TokenStream {
         .filter_map(|arg| match arg {
             Some(ident) => {
                 let ident = ident.ident.clone();
-                Some(quote! { let #ident = ocaml::FromValue::from_value(unsafe { ocaml::Value::new(#ident).root() }); })
+                Some(quote! { let #ident = unsafe { ocaml::FromValue::from_value( ocaml::Value::new(#ident).root()) };})
             }
             None => None,
         })
@@ -484,9 +484,11 @@ fn ocaml_bytecode_func_impl(
             .filter_map(|arg| match arg {
                 Some(ident) => Some(quote! {
                     #[allow(clippy::not_unsafe_ptr_arg_deref)]
-                    let #ident = ocaml::FromValue::from_value(unsafe {
-                        Value::new(core::ptr::read(__ocaml_argv.add(__ocaml_arg_index as usize))).root()
-                    });
+                    let #ident = unsafe {
+                        ocaml::FromValue::from_value(
+                            Value::new(core::ptr::read(__ocaml_argv.add(__ocaml_arg_index as usize))).root()
+                        )
+                    };
                     __ocaml_arg_index += 1 ;
                 }),
                 None => None,
@@ -516,7 +518,7 @@ fn ocaml_bytecode_func_impl(
             .filter_map(|arg| match arg {
                 Some(ident) => {
                     let ident = ident.ident.clone();
-                    Some(quote! { let #ident = ocaml::FromValue::from_value(unsafe { ocaml::Value::new(#ident).root() }); })
+                    Some(quote! { let #ident = unsafe { ocaml::FromValue::from_value(ocaml::Value::new(#ident).root()) };})
                 }
                 None => None,
             })
@@ -653,7 +655,7 @@ pub fn derive_from_value(item: TokenStream) -> TokenStream {
         // Generate FromValue for structs
         quote! {
             unsafe impl #g_impl ocaml::FromValue for #name #g_ty #g_wh {
-                fn from_value(value: ocaml::Value) -> Self {
+                unsafe fn from_value(value: ocaml::Value) -> Self {
                     unsafe {
                         #inner
                     }
@@ -741,7 +743,7 @@ pub fn derive_from_value(item: TokenStream) -> TokenStream {
         // Generate FromValue for enums
         quote! {
             unsafe impl #g_impl ocaml::FromValue for #name #g_ty #g_wh {
-                fn from_value(value: ocaml::Value) -> Self {
+                unsafe fn from_value(value: ocaml::Value) -> Self {
                     unsafe {
                         let is_block = value.is_block();
                         let tag = if !is_block { value.int_val() as u8 } else { value.tag().0 as u8 };
