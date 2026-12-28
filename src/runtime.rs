@@ -3,10 +3,12 @@ pub struct Runtime {
     _panic_guard: PanicGuard,
 }
 
-static RUNTIME_INIT: core::sync::atomic::AtomicBool = core::sync::atomic::AtomicBool::new(false);
-
 impl Runtime {
     /// Initialize the OCaml runtime.
+    ///
+    /// This is for Rust programs that use OCaml. The functions that are exported to OCaml don't
+    /// need it, because the runtime is already running when they are called.
+    #[inline]
     pub fn init() -> Self {
         Self::init_persistent();
         Self {
@@ -17,17 +19,16 @@ impl Runtime {
     /// Initializes the OCaml runtime.
     ///
     /// After the first invocation, this method does nothing.
+    // The bytecode runtime of OCaml doesn't have `caml_startup`, so the libraries for OCaml programs
+    // can't have a reference to it, or they can't be loaded in `utop`. Being `inline`, this function
+    // is only compiled in the programs that call it. Its callers here have to be `inline` as well.
+    #[inline]
     pub fn init_persistent() {
-        #[cfg(not(feature = "no-std"))]
-        {
-            let no_caml_startup = std::env::var("NO_CAML_STARTUP");
-            if no_caml_startup.is_ok() {
-                return;
-            }
-        }
-
         #[cfg(not(feature = "no-caml-startup"))]
         {
+            static RUNTIME_INIT: core::sync::atomic::AtomicBool =
+                core::sync::atomic::AtomicBool::new(false);
+
             if RUNTIME_INIT
                 .compare_exchange(
                     false,
@@ -44,8 +45,23 @@ impl Runtime {
             let c_args = [arg0, core::ptr::null()];
             unsafe {
                 ocaml_sys::caml_startup(c_args.as_ptr());
-                assert!(ocaml_boxroot_sys::boxroot_setup());
             }
+            setup_boxroot();
+        }
+    }
+
+    /// Returns a handle to the runtime for a function that is called from OCaml.
+    ///
+    /// This is used by `body!`. It doesn't start the runtime, see `init_persistent`.
+    ///
+    /// # Safety
+    ///
+    /// The runtime must be running, and the current thread must hold the domain lock.
+    #[doc(hidden)]
+    pub unsafe fn enter() -> Self {
+        setup_boxroot();
+        Self {
+            _panic_guard: PanicGuard::new(),
         }
     }
 
@@ -69,13 +85,28 @@ impl Runtime {
     }
 }
 
+/// Set up boxroot on the first call.
+///
+/// With OCaml 5 this happens by itself when the first root is created. OCaml 4 needs it before any
+/// threads are created, so do it as early as possible.
+fn setup_boxroot() {
+    static BOXROOT_SETUP: core::sync::atomic::AtomicBool =
+        core::sync::atomic::AtomicBool::new(false);
+
+    if !BOXROOT_SETUP.swap(true, core::sync::atomic::Ordering::Relaxed) {
+        assert!(unsafe { ocaml_boxroot_sys::boxroot_setup() });
+    }
+}
+
 /// Initialize the OCaml runtime, the runtime will be
 /// freed when the value goes out of scope
+#[inline]
 pub fn init() -> Runtime {
     Runtime::init()
 }
 
 /// Initialize the OCaml runtime
+#[inline]
 pub fn init_persistent() {
     Runtime::init_persistent();
 }
